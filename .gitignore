@@ -1,3 +1,6 @@
 public/
 resources/
 .hugo_build.lock
+# Built by the pages workflow from playground/, never committed.
+static/playground/playground.wasm
+static/playground/wasm_exec.js

@@ -37,6 +37,10 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
   href  = "https://go-vcs.github.io/docs/"
   label = "Documentation"
 [[params.cta]]
+  kind  = "try"
+  href  = "https://go-vcs.github.io/playground/"
+  label = "Playground"
+[[params.cta]]
   kind  = "github"
   href  = "https://github.com/go-vcs"
   label = "GitHub"

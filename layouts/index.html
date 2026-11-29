@@ -7,6 +7,7 @@
 <meta name="description" content="A light, secure Git forge written in Go: repository hosting, a web UI, an administration API and Actions runners. Early: the admin API is built, the rest is design.">
 <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
 {{ partial "styles.html" . }}
+{{ partial "btn-try-style.html" . }}
 {{/* The template's own rules for what <main> holds, kept for it alone (class legacy),
      its colours read from the kit's tokens. Written by landingmigrate. */}}
 <style>
@@ -57,6 +58,10 @@
     <p><b>It is early.</b> The admin gRPC API and its CLI, clone and push over SSH, sign-in and a read-only web UI are implemented; pull requests and Actions runners are still design only. The design is written down in <a href="https://github.com/go-vcs/forge/blob/main/docs/design.md">forge/docs/design.md</a>; what is not built yet is not presented here as if it were.</p>
     <p><b>Agent VCS</b> (design stage, not implemented): an agent-oriented layer on top of git with change ids, CI verdicts bound to the exact commit, server-side merge and path leases, starting with a local daemon over GitHub. <a href="https://go-vcs.github.io/docs/main/agent-vcs/">Read the summary</a>.
     Inspired by Anthropic's <a href="https://www.anthropic.com/engineering/redesigning-source-control">Redesigning source control at Anthropic</a> (2026-10-13), which describes Scion, its internal, unreleased agent-oriented source control; go-vcs is independent and not affiliated with Anthropic. We took server-side reads and writes without a clone, stable change identity, CI-gated server-side merge, path leases, one local daemon and atomic multi-repo changes; not merge-then-fix, Spanner or FUSE checkouts (<a href="https://go-vcs.github.io/docs/main/agent-vcs/#inspiration">details</a>).</p>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h2>Try it in your browser</h2>
+    <p>The <a href="{{ "playground/" | relURL }}">playground</a> runs the released <code>actions</code> and <code>gitproto</code> modules, compiled to WebAssembly: paste a workflow to see its expanded job matrix and graph, evaluate an Actions expression, or decode a Git protocol v2 request. Nothing leaves the page.</p>
   </div>
   <h2 class="section">Packages</h2>
   <p class="sub">{{ len hugo.Data.pkgs.packages }} module(s) in this organisation.</p>
