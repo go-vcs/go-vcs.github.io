@@ -28,6 +28,15 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      # The playground wasm and the Go toolchain's own wasm_exec.js (the two must
+      # match) are built here, never committed: static/playground/ ignores them.
+      - name: build playground wasm
+        working-directory: playground
+        env:
+          GOWORK: "off"
+        run: |
+          GOOS=js GOARCH=wasm go build -trimpath -o ../static/playground/playground.wasm ./cmd/playground-wasm
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" ../static/playground/wasm_exec.js
       - uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: "0.170.1"
