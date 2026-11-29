@@ -261,11 +261,11 @@ func TestUnknownNameClipped(t *testing.T) {
 }
 
 func TestPlanRefusal(t *testing.T) {
-	e := errOf(t, Workflow, "on: push\njobs:\n  a:\n    needs: nope\n    runs-on: x\n    steps:\n      - run: a\n", "")
-	if e == "" {
-		t.Fatal("empty error")
+	const cyc = "on: push\njobs:\n  a:\n    needs: b\n    runs-on: x\n    steps:\n      - run: a\n  b:\n    needs: a\n    runs-on: x\n    steps:\n      - run: a\n"
+	if e := errOf(t, Workflow, cyc, ""); !strings.Contains(e, "cycle") {
+		t.Fatalf("error = %q", e)
 	}
-	r := decode(t, Run(Workflow, "on: push\njobs:\n  a:\n    needs: nope\n    runs-on: x\n    steps:\n      - run: a\n", ""))
+	r := decode(t, Run(Workflow, cyc, ""))
 	if r["output"] == nil {
 		t.Errorf("the triggers read before the refusal are kept: %v", r)
 	}
@@ -288,7 +288,7 @@ func TestLongLineRefused(t *testing.T) {
 	if e := errOf(t, Encode, "ok\n"+long, ""); e == "" {
 		t.Error("empty error")
 	}
-	if e := errOf(t, ReceivePack, long, ""); e == "" {
+	if e := errOf(t, ReceivePack, long, ""); e == "" || strings.Contains(e, "empty request") {
 		t.Error("empty error")
 	}
 }
