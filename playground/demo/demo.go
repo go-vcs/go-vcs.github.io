@@ -43,12 +43,19 @@ type Result struct {
 	Output any    `json:"output,omitempty"`
 }
 
+// foldCollision asks the request; a test replaces it to reach the refusal a
+// budget or deadline would give (the demo runs with default limits).
+var foldCollision = func(r *receivepack.Request) (string, string, bool, error) { return r.FoldCollision() }
+
+// marshal is json.Marshal, replaceable by a test.
+var marshal = json.Marshal
+
 // Run executes one demo. input is the pasted text, opts a JSON object of
 // demo-specific options ("" for none). The result is always valid JSON.
 func Run(name, input, opts string) string {
 	res := run(name, input, opts)
-	b, err := json.Marshal(res)
-	if err != nil { // unreachable: Output holds only encodable values
+	b, err := marshal(res)
+	if err != nil { // not reached with today's demos: a seam so a test can reach it
 		return `{"ok":false,"error":"internal: result not encodable"}`
 	}
 	return string(b)
@@ -470,7 +477,7 @@ func runReceivePack(input string) (any, error) {
 		out.Commands = append(out.Commands, commandOut{Old: c.Old, New: c.New, Ref: c.Ref, Action: act})
 	}
 	out.Caps, out.Options, out.WantsPack = req.Caps, req.PushOptions, req.WantsPack
-	a, b, ok, ferr := req.FoldCollision()
+	a, b, ok, ferr := foldCollision(req)
 	if ferr != nil {
 		return out, ferr
 	}

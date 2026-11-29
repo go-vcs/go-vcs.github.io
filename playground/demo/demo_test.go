@@ -2,8 +2,11 @@ package demo
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
+
+	"github.com/go-vcs/gitproto/receivepack"
 )
 
 func decode(t *testing.T, s string) map[string]any {
@@ -223,5 +226,87 @@ func TestReceivePack(t *testing.T) {
 	}
 	if r := decode(t, Run(ReceivePack, "0000", "")); r["ok"] != false {
 		t.Fatalf("empty request accepted: %v", r)
+	}
+}
+
+func errOf(t *testing.T, name, in, opts string) string {
+	t.Helper()
+	r := decode(t, Run(name, in, opts))
+	if r["ok"] != false {
+		t.Fatalf("%s %q %q accepted: %v", name, in, opts, r)
+	}
+	s, _ := r["error"].(string)
+	return s
+}
+
+func TestUnencodableResult(t *testing.T) {
+	old := marshal
+	t.Cleanup(func() { marshal = old })
+	marshal = func(any) ([]byte, error) { return nil, errors.New("boom") }
+	if e := errOf(t, Expression, "1", ""); !strings.Contains(e, "internal") {
+		t.Errorf("error = %q", e)
+	}
+}
+
+func TestUnknownNameClipped(t *testing.T) {
+	for _, c := range []struct {
+		n    int
+		clip bool
+	}{{64, false}, {65, true}} {
+		e := errOf(t, strings.Repeat("x", c.n), "", "")
+		if got := strings.HasSuffix(e, `..."`); got != c.clip {
+			t.Errorf("name of %d bytes: clipped=%v in %q", c.n, got, e)
+		}
+	}
+}
+
+func TestPlanRefusal(t *testing.T) {
+	e := errOf(t, Workflow, "on: push\njobs:\n  a:\n    needs: nope\n    runs-on: x\n    steps:\n      - run: a\n", "")
+	if e == "" {
+		t.Fatal("empty error")
+	}
+	r := decode(t, Run(Workflow, "on: push\njobs:\n  a:\n    needs: nope\n    runs-on: x\n    steps:\n      - run: a\n", ""))
+	if r["output"] == nil {
+		t.Errorf("the triggers read before the refusal are kept: %v", r)
+	}
+}
+
+func TestContextErrors(t *testing.T) {
+	if e := errOf(t, Expression, "x", `{`); !strings.HasPrefix(e, "contexts:") || strings.Contains(e, "want a JSON object") {
+		t.Errorf("broken JSON: %q", e)
+	}
+	if e := errOf(t, Expression, "x", `[1]`); !strings.Contains(e, "want a JSON object") {
+		t.Errorf("array: %q", e)
+	}
+}
+
+func TestLongLineRefused(t *testing.T) {
+	long := strings.Repeat("a", 70000)
+	if e := errOf(t, Encode, long, ""); e == "" {
+		t.Error("empty error")
+	}
+	if e := errOf(t, Encode, "ok\n"+long, ""); e == "" {
+		t.Error("empty error")
+	}
+	if e := errOf(t, ReceivePack, long, ""); e == "" {
+		t.Error("empty error")
+	}
+}
+
+func TestEmptyRequestMessage(t *testing.T) {
+	if e := errOf(t, ReceivePack, "0000", ""); !strings.Contains(e, "empty request") {
+		t.Errorf("flush alone: %q", e)
+	}
+}
+
+func TestFoldCollisionRefusal(t *testing.T) {
+	old := foldCollision
+	t.Cleanup(func() { foldCollision = old })
+	foldCollision = func(*receivepack.Request) (string, string, bool, error) {
+		return "", "", false, errors.New("over budget")
+	}
+	z, a := strings.Repeat("0", 40), strings.Repeat("a", 40)
+	if e := errOf(t, ReceivePack, z+" "+a+` refs/heads/x\0report-status`+"\n0000", ""); e != "over budget" {
+		t.Errorf("error = %q", e)
 	}
 }
