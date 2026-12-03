@@ -3,8 +3,8 @@ module github.com/go-vcs/go-vcs.github.io/playground
 go 1.27.4
 
 require (
-	github.com/go-vcs/actions v0.1.1
-	github.com/go-vcs/gitproto v0.2.0
+	github.com/go-vcs/actions v0.4.1
+	github.com/go-vcs/gitproto v0.6.1
 )
 
 require (
