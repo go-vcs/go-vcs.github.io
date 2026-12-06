@@ -61,7 +61,7 @@ jobs:
           cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" ../static/playground/wasm_exec.js
       - uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: "0.171.0"
+          hugo-version: "0.171.1"
           extended: true
       - run: hugo --gc --minify
       - name: Install headless Chrome
