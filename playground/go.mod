@@ -1,6 +1,6 @@
 module github.com/go-vcs/go-vcs.github.io/playground
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/go-vcs/actions v0.4.1
