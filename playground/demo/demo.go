@@ -1,5 +1,5 @@
 // Package demo is the whole logic of the go-vcs playground. Every output is
-// produced by a released go-vcs module (actions v0.1.1, gitproto v0.1.0); the
+// produced by a released go-vcs module (actions, gitproto: see go.mod); the
 // page only renders what Run returns. It has no build constraint, so the host
 // tests exercise exactly the code the wasm runs, and it reaches no network and
 // no file: its only input is the string it is given.
